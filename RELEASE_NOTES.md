@@ -1,5 +1,8 @@
 Free clipper plug-in for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### New in v1.0.5
+- **Frame**: the window now has the same 4 px orange frame as Gain, Dub Delay and Remember, so all plugins share one look
+
 ### New in v1.0.4
 - New header: big KNACK on top, "by Dani Koenig" small at the bottom (window slightly taller)
 

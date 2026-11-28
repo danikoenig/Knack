@@ -1,11 +1,14 @@
 #pragma once
 
 #include "PluginProcessor.h"
+#include "FrameOverlay.h"
 #include "Look.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 
 class KnackEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
+    FrameOverlay frameOverlay;
+
 public:
     explicit KnackEditor (KnackProcessor&);
     ~KnackEditor() override;

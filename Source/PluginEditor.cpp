@@ -72,6 +72,7 @@ Rectangle<int> KnackEditor::R (float x, float y, float w, float h) const
 
 void KnackEditor::resized()
 {
+    frameOverlay.attach (*this, 300.0f);
     scale = (float) getWidth() / designW;
 
     hqBtn.setBounds (R (232, 672, 52, 22));

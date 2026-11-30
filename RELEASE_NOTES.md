@@ -1,6 +1,11 @@
 Free clipper plug-in for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
-### New in v1.0.5
+### New in v1.1.0
+- **True-peak limiter**: the output limiter now also catches peaks between the samples (4x interpolation). With hard clipping, the true peak at OUTPUT 0 used to reach about +1 dB with HQ and up to +4 dB without HQ; now it stays within about 0.2 dB (HQ) and 0.6 dB (no HQ) of 0 dBFS
+- Latency is 8 samples higher (reported to your DAW)
+- Manuals: new tips on what to clip (drums, kick, sub), clipping in stages and clipper before limiter
+
+### v1.0.5
 - **Frame**: the window now has the same 4 px orange frame as Gain, Dub Delay and Remember, so all plugins share one look
 
 ### New in v1.0.4

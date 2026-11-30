@@ -13,6 +13,18 @@ void KnackEngine::prepare (double sampleRate, int maxBlockSize, int numChannels)
     os->initProcessing ((size_t) maxBlock);
     osLatency = (int) std::lround (os->getLatencyInSamples());
 
+    for (int ph = 0; ph < 3; ++ph)
+    {
+        const double t = 0.25 * (ph + 1);
+        for (int k = 0; k < 16; ++k)
+        {
+            const double x = (double) (k - 7) - t;   // Abstand zur Zwischenposition (zwischen Tap 7 und 8)
+            const double s = std::abs (x) < 1e-9 ? 1.0 : std::sin (MathConstants<double>::pi * x) / (MathConstants<double>::pi * x);
+            const double w = 0.5 + 0.5 * std::cos (MathConstants<double>::pi * x / 8.5);
+            tpK[ph][k] = (float) (s * w);
+        }
+    }
+
     clipArr.assign ((size_t) maxBlock, 0.0f);
     shapeArr.assign ((size_t) maxBlock, 0.0f);
     dryRing.setSize (2, ringMask + 1);
@@ -33,6 +45,7 @@ void KnackEngine::reset()
     ringWrite = 0;
     for (int c = 0; c < 2; ++c) dcX[c] = dcY[c] = 0.0f;
     limGain = 1.0f;
+    for (auto& hc : tpHist) for (float& s : hc) s = 0.0f;
     calActive = false;
     inS.setCurrentAndTargetValue (inS.getTargetValue());
     clipS.setCurrentAndTargetValue (clipS.getTargetValue());
@@ -205,15 +218,27 @@ void KnackEngine::processChunk (AudioBuffer<float>& buffer, const KnackParams& p
         const float m = mixS.getNextValue();
         const float ceiling = ceilS.getNextValue();
         float peak = 0.0f;
-        float v[2] {};
         for (int c = 0; c < chans; ++c)
         {
             const float x = buffer.getSample (c, i);
             const float y = x - dcX[c] + dcR * dcY[c];
             dcX[c] = x;
             dcY[c] = y;
-            v[c] = dry.getSample (c, i) * (1.0f - m) + y * m;
-            peak = jmax (peak, std::abs (v[c]));
+            const float mixed = dry.getSample (c, i) * (1.0f - m) + y * m;
+
+            // True-Peak: Historie h[0..15] (h[15] = neu). Zwischenwerte zwischen h[7] und h[8] per 4x-Interpolation,
+            // damit auch Spitzen zwischen den Samples unter der Grenze bleiben. Ausgabe = h[7] (8 Samples Verzoegerung).
+            float* h = tpHist[c];
+            for (int k = 0; k < 15; ++k) h[k] = h[k + 1];
+            h[15] = mixed;
+            float pk = jmax (std::abs (h[7]), std::abs (h[8]), std::abs (h[15]));
+            for (int ph = 0; ph < 3; ++ph)
+            {
+                float acc = 0.0f;
+                for (int k = 0; k < 16; ++k) acc += h[k] * tpK[ph][k];
+                pk = jmax (pk, std::abs (acc));
+            }
+            peak = jmax (peak, pk);
         }
 
         // Peak-Limiter: sofortiger Attack, 80 ms Release, danach harte Grenze (wie in den anderen Plugins)
@@ -224,7 +249,7 @@ void KnackEngine::processChunk (AudioBuffer<float>& buffer, const KnackParams& p
 
         for (int c = 0; c < chans; ++c)
         {
-            const float o = jlimit (-ceiling, ceiling, v[c] * limGain);
+            const float o = jlimit (-ceiling, ceiling, tpHist[c][7] * limGain);
             buffer.setSample (c, i, o);
             outPk = jmax (outPk, std::abs (o));
         }

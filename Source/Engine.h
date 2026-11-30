@@ -38,7 +38,7 @@ class KnackEngine
 public:
     void prepare (double sampleRate, int maxBlockSize, int numChannels);
     void reset();
-    int  getLatencySamples (bool hq) const { return hq ? osLatency : 0; }
+    int  getLatencySamples (bool hq) const { return (hq ? osLatency : 0) + tpLatency; }
     void process (juce::AudioBuffer<float>& buffer, const KnackParams& p);
 
     // Calibrate (Auto-Input)
@@ -71,6 +71,9 @@ private:
     bool lastHq = true;
     float dcX[2] {}, dcY[2] {};
     float limGain = 1.0f;
+    static constexpr int tpLatency = 8;   // True-Peak-Limiter: 8 Samples Vorlauf fuer die Zwischenwert-Erkennung
+    float tpHist[2][16] {};
+    float tpK[3][16] {};                  // 4x-Interpolator: 3 Zwischenphasen, 16 Taps (gefenstertes sinc)
 
     // Calibrate
     std::atomic<bool> calRequest { false }, calCancel { false }, calActive { false }, calDone { false };

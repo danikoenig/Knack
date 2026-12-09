@@ -15,7 +15,7 @@ Free clipper plug-in for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Da
 - **Manuals**: new PDF manuals in English and German, attached to this release (also linked on the download page)
 - Manual covers quick start, every control, recipes and install
 
-**Download `Knack-Installer.pkg`** and double-click it. macOS blocks it the first time: open System Settings > Privacy & Security and click "Open Anyway". Full guide: see INSTALL.txt in the ZIP or in the repository.
+**Download `Knack-Installer.pkg`** and double-click it. Full guide: see INSTALL.txt in the ZIP or in the repository.
 
 ### New in v1.0.2
 - **CLAP format** (Bitwig, Reaper ...), installed by the installer to /Library/Audio/Plug-Ins/CLAP

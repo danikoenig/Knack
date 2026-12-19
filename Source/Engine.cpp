@@ -142,6 +142,7 @@ void KnackEngine::processChunk (AudioBuffer<float>& buffer, const KnackParams& p
         for (int c = 0; c < chans; ++c)
         {
             float* d = buffer.getWritePointer (c);
+            if (! std::isfinite (d[i])) d[i] = 0.0f;   // NaN/Inf wuerde den DC-Blocker und den Limiter dauerhaft vergiften
             d[i] *= g;
             inPk = jmax (inPk, std::abs (d[i]));
         }

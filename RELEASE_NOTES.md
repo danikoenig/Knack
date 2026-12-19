@@ -1,5 +1,8 @@
 Free clipper plug-in for macOS (Apple Silicon), VST3, Audio Unit and CLAP. By Dani Koenig.
 
+### New in v1.1.1
+- **Fix:** NaN or Inf at the input no longer poisons the plug-in permanently (it was silent until a restart or Erase). Such samples are now treated as silence
+
 ### New in v1.1.0
 - **True-peak limiter**: the output limiter now also catches peaks between the samples (4x interpolation). With hard clipping, the true peak at OUTPUT 0 used to reach about +1 dB with HQ and up to +4 dB without HQ; now it stays within about 0.2 dB (HQ) and 0.6 dB (no HQ) of 0 dBFS
 - Latency is 8 samples higher (reported to your DAW)
